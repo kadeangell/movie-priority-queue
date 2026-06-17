@@ -7,16 +7,26 @@ import { Badge } from "../../components/ui/badge";
 import { PixelLink } from "../../components/ui/link";
 import { groupQueries } from "../../hooks/queries/groups";
 import { queueQueries } from "../../hooks/queries/queue";
+import { authQueries } from "../../hooks/useAuth";
 import { useGroupActions } from "../../hooks/useGroupActions";
-import { getMe } from "../../server/functions/auth";
 
 export const Route = createFileRoute("/groups/$groupId")({
-	beforeLoad: async () => {
-		const user = await getMe();
+	beforeLoad: async ({ context }) => {
+		const user = await context.queryClient.ensureQueryData(authQueries.me());
 		if (!user) {
 			throw redirect({ to: "/login" });
 		}
 	},
+	loader: ({ context, params }) =>
+		Promise.all([
+			context.queryClient.ensureQueryData(groupQueries.detail(params.groupId)),
+			context.queryClient.ensureQueryData(
+				queueQueries.items(params.groupId, "movie"),
+			),
+			context.queryClient.ensureQueryData(
+				queueQueries.items(params.groupId, "tv"),
+			),
+		]),
 	component: GroupDetailPage,
 });
 
