@@ -6,6 +6,11 @@ dist
 .cache
 *.local
 
+# Cloudflare
+.wrangler
+.dev.vars
+worker-configuration.d.ts
+
 # Environment
 .env
 .env.*

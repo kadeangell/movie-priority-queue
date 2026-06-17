@@ -6,16 +6,18 @@ import { JoinGroupForm } from "../../components/groups/JoinGroupForm";
 import { Button } from "../../components/ui/button";
 import { PixelLink } from "../../components/ui/link";
 import { groupQueries } from "../../hooks/queries/groups";
-import { useAuth } from "../../hooks/useAuth";
-import { getMe, logout } from "../../server/functions/auth";
+import { authQueries, useAuth } from "../../hooks/useAuth";
+import { logout } from "../../server/functions/auth";
 
 export const Route = createFileRoute("/groups/")({
-	beforeLoad: async () => {
-		const user = await getMe();
+	beforeLoad: async ({ context }) => {
+		const user = await context.queryClient.ensureQueryData(authQueries.me());
 		if (!user) {
 			throw redirect({ to: "/login" });
 		}
 	},
+	loader: ({ context }) =>
+		context.queryClient.ensureQueryData(groupQueries.all()),
 	component: GroupsPage,
 });
 
