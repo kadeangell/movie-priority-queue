@@ -18,7 +18,7 @@ export function useGroupWebSocket(groupId: string) {
 		if (typeof window === "undefined") return;
 
 		const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-		const url = `${protocol}//${window.location.host}/ws`;
+		const url = `${protocol}//${window.location.host}/ws?group=${encodeURIComponent(groupId)}`;
 
 		const ws = new WebSocket(url);
 		wsRef.current = ws;

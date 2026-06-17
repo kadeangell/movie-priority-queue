@@ -1,4 +1,3 @@
-import type { IncomingMessage } from "node:http";
 import { parse as parseCookie } from "cookie-es";
 import * as iron from "iron-webcrypto";
 import { sessionConfig } from "./session";
@@ -12,10 +11,10 @@ interface SessionPayload {
 	};
 }
 
-export async function parseSessionFromUpgrade(
-	req: IncomingMessage,
+export async function parseSessionFromRequest(
+	request: Request,
 ): Promise<{ userId: string; username: string } | null> {
-	const cookieHeader = req.headers.cookie;
+	const cookieHeader = request.headers.get("cookie");
 	if (!cookieHeader) return null;
 
 	const cookies = parseCookie(cookieHeader);
